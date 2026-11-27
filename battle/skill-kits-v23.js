@@ -4424,19 +4424,19 @@ window.SKILL_KITS = {
       },
       "ultimate": {
         "name": "完全体须佐能乎",
-        "text": "展开完全体须佐能乎斩击与大招，持续范围攻击后收势。",
+        "text": "展开完全体须佐能乎，持续挥刀对周围敌人造成范围伤害。挥砍时无法移动。",
         "kind": "area",
         "element": "fire",
         "range": 210,
         "radius": 120,
         "damage": 32,
-        "cd": 28,
+        "cd": 30,
         "damageMode": "periodic",
-        "duration": 2.32,
+        "duration": 15,
         "nameReview": {
           "status": "adapted",
           "referenceName": "完全体须佐能乎",
-          "note": "已换上四阶完全体须佐斩击与大招独立特效；角色身体原是小人，因此 hideBaseActor 换上完全体。像素玩法改编。"
+          "note": "已换上自娱自乐新绘的完全体须佐攻击动画（半透明靛紫查克拉、斜向下斩），个人学习用。施术期间隐藏小人，把完全体钉在脚下。持续时间、挥砍次数与冷却对齐威装·须佐能乎（15秒、14刀、冷却30）；伤害与范围保持原值。"
         },
         "sourceText": "真实BVN原形态像素的有限战斗场景适配；术名待核。",
         "status": "burn",
