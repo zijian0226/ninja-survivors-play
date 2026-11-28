@@ -42,7 +42,7 @@
       "build-inspect.js": "03812a8ec46fc9ab44a38248b43e7f139177c756a1bd40f57585e824429a4b65",
       "skill-art.js": "ba320917bcdcb981c6aad4915fe943a37836398dfa2e273c772e4f8e288bcb09",
       "skill-motion.js": "d2b096fea57cfafda2947b727a2f649f6baaf19efd58e2da665374e21862d5a6",
-      "original-ninja.js": "55c76c4dd14bd6a2d7ed7034722607f5296519f7d28475ec795512a1e807d84d",
+      "original-ninja.js": "a499138d30f00127308dd641849c121f23efa8dd4afa3abfeae79de907a4b840",
       "official-gallery.js": "52622f52c5a294c4835a7875e9979f0614cd66cd21c9ceeb30019e31c8779b09",
       "materials.js": "103e0fef39cfc8dd1bb7a556f1347a70614abd4d4d7fc69ee4bd37ffc0085fb6",
       "tailed-beasts.js": "d935dc3b64703f8ad427c22901ad9af9c68b9ff3a6dad2960977d00aa3aac60c",
@@ -50,8 +50,8 @@
       "source-art56.js": "066a4c762eb52afc336aa2a227be99e78c82442fdbb4917f1a8d88ed788a3401",
       "auto-battle.js": "19b44e7f4d5b6bf7dc0de4a32051cf5ae55096b3bfa84744f745e9c0ed996229"
     },
-    "bytes": 1371278,
-    "sha256": "9efbf632185bd06c2566a404e260e7d4302d40fc1035e1cc60039a988b95780c"
+    "bytes": 1371264,
+    "sha256": "007585f5b2f118a753f495c8127be02e1024f7ad18887ef5d4ad9f6ca1218841"
   },
   "css": {
     "sources": [
