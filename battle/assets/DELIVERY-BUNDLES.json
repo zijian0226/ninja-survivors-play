@@ -18,6 +18,7 @@
       "skill-art.js",
       "skill-motion.js",
       "original-ninja.js",
+      "susanoo-fx.js",
       "official-gallery.js",
       "materials.js",
       "tailed-beasts.js",
@@ -26,9 +27,9 @@
       "auto-battle.js"
     ],
     "source_sha256": {
-      "skill-art-data.js": "061acc53110ccc231db95c93e5165aad0350e599699c677e870e587b1a6a4fa1",
-      "skill-motion-data.js": "6d7be15a6fe96751339f06be7a876a3ae1b77a4d0bfab11f760ad02ccd8793b9",
-      "skill-kits-v23.js": "e0ad410d927721baba2169fe4774dd1e2fc2f302f752b72ecf3e0f619d4ab72e",
+      "skill-art-data.js": "ea1727b5f45b8f5f2d5ced985a03a3abd4414ec20d2a847417a9627d2596fb82",
+      "skill-motion-data.js": "cb9269d20a4c998055e5995094e3151f6c42eb7aa22284fe1e02dafd3210f65e",
+      "skill-kits-v23.js": "5529e19c22739909b7c0bf10f6b07aae6c98494899e61840665f05014c283694",
       "characters.js": "c0699623151ecdbbc06d56205829694873f8ca3127443e42edd0f88a1b7f3a82",
       "skill-catalog.js": "5c358d5b8e69fd84e41768b40184b3445e15e50a9bbcd1afeacb253d9f405368",
       "hub.js": "99d1fec9cc7bcfe1a0e7d097338ff655a82b591ed84d88732238cfce8e5f6356",
@@ -43,6 +44,7 @@
       "skill-art.js": "ba320917bcdcb981c6aad4915fe943a37836398dfa2e273c772e4f8e288bcb09",
       "skill-motion.js": "d2b096fea57cfafda2947b727a2f649f6baaf19efd58e2da665374e21862d5a6",
       "original-ninja.js": "649ecf663b82bf97b4017ae0e681a97ddf59de4d2d327d1eb118aa1a606f4202",
+      "susanoo-fx.js": "4f9906163506b1574748de3e432d8fb996925ef9963416718821ff63c5ef36d7",
       "official-gallery.js": "52622f52c5a294c4835a7875e9979f0614cd66cd21c9ceeb30019e31c8779b09",
       "materials.js": "103e0fef39cfc8dd1bb7a556f1347a70614abd4d4d7fc69ee4bd37ffc0085fb6",
       "tailed-beasts.js": "d935dc3b64703f8ad427c22901ad9af9c68b9ff3a6dad2960977d00aa3aac60c",
@@ -50,8 +52,8 @@
       "source-art56.js": "066a4c762eb52afc336aa2a227be99e78c82442fdbb4917f1a8d88ed788a3401",
       "auto-battle.js": "19b44e7f4d5b6bf7dc0de4a32051cf5ae55096b3bfa84744f745e9c0ed996229"
     },
-    "bytes": 1381760,
-    "sha256": "26e1335ec8f0c2cd14d6178f9c98ae2b441daeaab460bf9c34666483e6c09f87"
+    "bytes": 1384976,
+    "sha256": "9e2609ed87fbe77af5c0a69c7853b8c1e55a40e7e91d40af3651c77a47c36aba"
   },
   "css": {
     "sources": [
