@@ -398,8 +398,8 @@ window.SKILL_KITS = {
         "visualComplete": true
       },
       "ultimate": {
-        "name": "雷遁·落雷",
-        "text": "在目标位置形成雷柱，持续造成范围雷伤。",
+        "name": "完全体须佐能乎",
+        "text": "展开完全体须佐能乎，双手交替投出查克拉手里剑，对周围敌人造成范围伤害。投掷时无法移动。",
         "kind": "area",
         "element": "lightning",
         "range": 300,
@@ -407,7 +407,7 @@ window.SKILL_KITS = {
         "damage": 65,
         "cd": 25,
         "damageMode": "periodic",
-        "duration": 1.8,
+        "duration": 15,
         "source": {
           "actor": "kakashi",
           "skill": "thunder"
@@ -420,8 +420,8 @@ window.SKILL_KITS = {
         "status": "stun",
         "statusDuration": 0.3,
         "nameReview": {
-          "status": "preview",
-          "note": "源像素明确，当前为俯视游戏施法/独立特效组合；落雷使用描述名。"
+          "status": "adapted",
+          "note": "奥义演出换上用户提供的完全体须佐能乎动作图集（浅青灰查克拉、左右手交替投掷手里剑），个人学习用。施术期间隐藏小人，把完全体钉在脚下。持续时间与攻击次数对齐威装·须佐能乎（15秒、14次攻击）；伤害、冷却与范围保持原值。"
         },
         "visualComplete": true
       }
@@ -563,8 +563,8 @@ window.SKILL_KITS = {
         "visualComplete": true
       },
       "ultimate": {
-        "name": "写轮眼幻术场",
-        "text": "展开幻术领域，持续造成范围伤害并减速。",
+        "name": "完全体须佐能乎",
+        "text": "展开完全体须佐能乎，以灵剑连续突刺周围敌人并减速。突刺时无法移动。",
         "kind": "area",
         "element": "impact",
         "range": 170.0,
@@ -572,7 +572,7 @@ window.SKILL_KITS = {
         "damage": 38,
         "cd": 28,
         "damageMode": "periodic",
-        "duration": 3.2,
+        "duration": 15,
         "source": {
           "actor": "itachi",
           "skill": "illusion"
@@ -586,14 +586,14 @@ window.SKILL_KITS = {
         "statusDuration": 1.2,
         "slowFactor": 0.7,
         "nameReview": {
-          "status": "preview",
+          "status": "adapted",
           "referenceName": "月读",
           "referenceGame": "腾讯《火影忍者》手游（动作格斗） · 宇智波鼬（普通晓袍版本）",
           "urls": [
             "https://news.4399.com/hyrz/renzhe/m/614898.html"
           ],
-          "note": "写轮眼图样仅说明幻术主题，未见月读幻术空间/月落/受刑等明确表现。 v28已补完整人物施法与特效阶段，正式术名是否对应仍单独核验。",
-          "fullAnimationVerified": false
+          "note": "奥义演出换上用户提供的完全体须佐能乎动作图集（赤红查克拉、灵剑突刺与圆盾），个人学习用。施术期间隐藏小人，把完全体钉在脚下。持续时间与攻击次数对齐威装·须佐能乎（15秒、14次攻击）；伤害、冷却与范围保持原值。",
+          "fullAnimationVerified": true
         },
         "sourceText": "真实BVN/DS像素动作与特效组合，含起手、有效段和收招；时序/距离为俯视玩法适配。",
         "visualComplete": true

@@ -26,9 +26,9 @@
       "auto-battle.js"
     ],
     "source_sha256": {
-      "skill-art-data.js": "b2066dda13dc0169747c6178a3f6e1b90d3013da4048224d8c7535a33c39e9cd",
-      "skill-motion-data.js": "a2cc08670ebb3b276b16ff7609c281e87d97ec7ea304d12f4a5cbf66fd018ac0",
-      "skill-kits-v23.js": "bdee60ff2d86051264b4e0c0fbc969998c836e7e6f6a8c44cf1d54b811711a8d",
+      "skill-art-data.js": "061acc53110ccc231db95c93e5165aad0350e599699c677e870e587b1a6a4fa1",
+      "skill-motion-data.js": "6d7be15a6fe96751339f06be7a876a3ae1b77a4d0bfab11f760ad02ccd8793b9",
+      "skill-kits-v23.js": "e0ad410d927721baba2169fe4774dd1e2fc2f302f752b72ecf3e0f619d4ab72e",
       "characters.js": "c0699623151ecdbbc06d56205829694873f8ca3127443e42edd0f88a1b7f3a82",
       "skill-catalog.js": "5c358d5b8e69fd84e41768b40184b3445e15e50a9bbcd1afeacb253d9f405368",
       "hub.js": "99d1fec9cc7bcfe1a0e7d097338ff655a82b591ed84d88732238cfce8e5f6356",
@@ -50,8 +50,8 @@
       "source-art56.js": "066a4c762eb52afc336aa2a227be99e78c82442fdbb4917f1a8d88ed788a3401",
       "auto-battle.js": "19b44e7f4d5b6bf7dc0de4a32051cf5ae55096b3bfa84744f745e9c0ed996229"
     },
-    "bytes": 1374870,
-    "sha256": "08aac92c5e9ac7793f2714bf76c93c7601940bf3aaf953367c6fdcfaae385401"
+    "bytes": 1381760,
+    "sha256": "26e1335ec8f0c2cd14d6178f9c98ae2b441daeaab460bf9c34666483e6c09f87"
   },
   "css": {
     "sources": [
