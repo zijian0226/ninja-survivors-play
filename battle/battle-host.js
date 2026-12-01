@@ -49,9 +49,9 @@
     const token=++runEpoch;latestRequest=m.requestId;starting=true;
     try{
      const u=RecruitRun.get(m.key);if(!u||!allowed.has(u.key))throw Error('此角色尚未开放');
-     active=false;nativeHome();DebugMode.set(m.debug!==false);RecruitRun.mainKey=u.key;RecruitRun.excluded=(m.excluded||[]).filter(x=>RecruitRun.types.includes(x)).slice(0,3);selectedCharacter=u.family;RunFlow.setSpeed(1);muted=m.sfx===false;
-     await SkillArt.ensure(u.key);if(token!==runEpoch)return;if(!assetsReady)throw Error('基础资源尚未就绪');
-     reset(false);if(state!=='play')throw Error('战斗未能启动');active=true;
+     active=false;nativeHome();DebugMode.set(m.debug!==false);RecruitRun.mainKey=u.key;RecruitRun.allyKeys=m.lab?[]:RecruitRun.normalizeAllies((m.allies||m.allyKeys||[]).filter(k=>allowed.has(k)),u.key);RecruitRun.excluded=(m.excluded||[]).filter(x=>RecruitRun.types.includes(x)).slice(0,3);selectedCharacter=u.family;RunFlow.setSpeed(1);muted=m.sfx===false;
+     await SkillArt.ensure(u.key);if(!m.lab){for(const k of RecruitRun.allyKeys)await SkillArt.ensure(k);}if(token!==runEpoch)return;if(!assetsReady)throw Error('基础资源尚未就绪');
+     reset(false);if(state!=='play')throw Error('战斗未能启动');if(!m.lab)RecruitRun.spawnStartingAllies();active=true;
      if(m.lab&&DebugMode.enabled)await SkillLab.open(u.key);
      fitBattle();window.focus();send('started',{key:u.key,runtimeId:RUNTIME,requestId:m.requestId});
     }finally{if(token===runEpoch)starting=false;}

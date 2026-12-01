@@ -3,8 +3,8 @@ window.Game=(function(){
  const CHANNEL='ninja-current-battle-v1',allowed=new Set(CharacterPacks.playable);
  let frame=null,ready=false,basePromise=null,baseResolve=null,baseReject=null,baseTimer=0,baseReport=()=>{},timer=0,epoch=0,lastStart=null;
  const $=id=>document.getElementById(id),downloaded=new Set();
- const G={runtimeId:'ninja-v691-dusk-scroll',shellPrepared:false,assetsPrepared:false,onEnd:null,active:false,launching:false,currentKey:null,excluded:[]};
- try{G.excluded=(JSON.parse(localStorage.getItem('ninja-recruit-loadout'))?.excluded||[]).filter(x=>['火','风','雷','土','水','阴','阳','全'].includes(x)).slice(0,3);}catch{}
+ const G={runtimeId:'ninja-v691-dusk-scroll',shellPrepared:false,assetsPrepared:false,onEnd:null,active:false,launching:false,currentKey:null,allyKeys:[],excluded:[]};
+ try{const loadout=JSON.parse(localStorage.getItem('ninja-recruit-loadout'))||{};G.excluded=(loadout.excluded||[]).filter(x=>['火','风','雷','土','水','阴','阳','全'].includes(x)).slice(0,3);G.allyKeys=Array.isArray(loadout.allyKeys)?[...new Set(loadout.allyKeys)].filter(Boolean).slice(0,3):[];}catch{}
  const post=data=>frame?.contentWindow.postMessage({channel:CHANNEL,...data},location.origin);
  G.available=c=>!!c?.current&&allowed.has(c.current.key);
  G.hasPack=key=>downloaded.has(key);
@@ -36,12 +36,14 @@ window.Game=(function(){
   const c=GameData.charById[id];if(!G.available(c)){UI.toast('此角色尚未开放');return;}
   const token=++epoch;lastStart={id,options};G.currentKey=c.current.key;G.active=true;G.launching=true;
   $('result').classList.add('hidden');$('ui').classList.add('hidden');$('title-screen').classList.add('hidden');$('battle').classList.remove('hidden');Sfx.stopMusic();
-  try{localStorage.setItem('ninja-recruit-loadout',JSON.stringify({mainKey:c.current.key,excluded:options.excluded||G.excluded}));}catch{}
+  const allyKeys=(options.lab?[]:(options.allyKeys||options.allies||G.allyKeys||[])).filter(k=>k&&k!==c.current.key&&allowed.has(k));
+  G.allyKeys=[...new Set(allyKeys)].slice(0,3);
+  try{localStorage.setItem('ninja-recruit-loadout',JSON.stringify({mainKey:c.current.key,allyKeys:G.allyKeys,excluded:options.excluded||G.excluded}));}catch{}
   loading(G.assetsPrepared?'正在准备 '+c.current.name+' 角色包…':'正在载入战斗基础包…',false,0);
   try{await G.preload(status=>{if(token===epoch&&G.launching)loading(status.message,false,status.progress);});}catch(error){if(token===epoch)loading('基础包加载失败，请重试',true);return;}
   if(token!==epoch)return;
   frame.hidden=false;loading('正在准备 '+c.current.name+' 角色包…',false,0);
-  post({type:'start',requestId:token,key:c.current.key,debug:G.debug(),excluded:options.excluded||G.excluded,sfx:Save.data.settings.sfx,lab:!!options.lab});
+  post({type:'start',requestId:token,key:c.current.key,allies:options.lab?[]:G.allyKeys,debug:G.debug(),excluded:options.excluded||G.excluded,sfx:Save.data.settings.sfx,lab:!!options.lab});
   clearTimeout(timer);timer=setTimeout(()=>{if(token===epoch&&G.launching)loading('角色包载入较慢，请重试',true);},90000);
  };
  G.stop=()=>{epoch++;clearTimeout(timer);G.active=false;G.launching=false;post({type:'stop'});if(frame)frame.hidden=true;if($('battle-loading'))$('battle-loading').hidden=true;};
@@ -51,7 +53,7 @@ window.Game=(function(){
   if(m.type==='ready'){if(m.runtimeId!==G.runtimeId||m.forms!==allowed.size){baseFail('战斗版本不匹配');return;}ready=true;prepareBase();}
   else if(m.type==='loading'){if(baseReject)baseReport({progress:m.progress||0,message:m.message||'正在载入战斗基础包…'});}
   else if(m.type==='prepared'){if(m.runtimeId!==G.runtimeId){baseFail('战斗版本不匹配');return;}clearTimeout(baseTimer);G.assetsPrepared=true;const resolve=baseResolve;baseResolve=baseReject=null;if(resolve)resolve();}
-  else if(m.type==='pack-loading'){if(G.launching&&G.assetsPrepared&&m.key===G.currentKey)loading('正在载入 '+m.name+' 角色包（'+m.done+'/'+m.total+'）',false,m.done/m.total);}
+  else if(m.type==='pack-loading'){if(G.launching&&G.assetsPrepared&&(m.key===G.currentKey||(G.allyKeys||[]).includes(m.key)))loading('正在载入 '+(m.name||'')+' 角色包（'+m.done+'/'+m.total+'）',false,m.total?m.done/m.total:0);}
   else if(m.type==='pack-ready'){if(allowed.has(m.key))downloaded.add(m.key);}
   else if(m.type==='started'){if(m.requestId!==epoch)return;if(m.runtimeId!==G.runtimeId){loading('战斗版本不匹配，请重试',true);return;}clearTimeout(timer);G.launching=false;$('battle-loading').hidden=true;}
   else if(m.type==='error'){if(m.requestId!==undefined&&m.requestId!==epoch)return;if(baseReject)baseFail(m.message||'基础包载入失败');if(G.active){clearTimeout(timer);loading(m.message||'资源包载入失败，请重试',true);}}

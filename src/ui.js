@@ -375,30 +375,94 @@ window.UI = (function () {
   /* ---------- 出战 & 结算 ---------- */
   U.openBattlePrep=function(){
     if(Game.runtimeId!=='ninja-v691-dusk-scroll'){location.replace(new URL('play.html?release=pool691',location.href).href);return;}
-    let selected=Game.available(D.charById[S().selected])?S().selected:'naruto';
-    /* v0.66.2：排除招募属性的入口已移除，出战时清空旧的排除设置。顶部改为属性筛选，角色用战斗像素小人（待机帧条，整数倍放大）。 */
+    const keyOf=c=>c?.current?.key;
+    const idOfKey=key=>D.characters.find(c=>c.current?.key===key)?.id;
+    const available=id=>Game.available(D.charById[id]);
+    const loadSaved=()=>{
+      let main=available(S().selected)?S().selected:'naruto';
+      let allies=['','',''];
+      try{
+        const x=JSON.parse(localStorage.getItem('ninja-recruit-loadout')||'{}');
+        const mid=x?.mainKey?idOfKey(x.mainKey):'';
+        if(available(mid))main=mid;
+        const saved=(x?.allyKeys||[]).map(idOfKey).filter(id=>id&&id!==main&&available(id));
+        allies=[...new Set(saved),'','',''].slice(0,3);
+      }catch{}
+      return {main,allies};
+    };
+    const saved=loadSaved();
+    let mainId=saved.main, slots=saved.allies.slice(), focus=slots.every(Boolean)?'main':(mainId?slots.findIndex(x=>!x):'main');
+    if(focus===-1)focus='main';
     const excluded=[];
     const EL=[['火','fire'],['风','wind'],['雷','thunder'],['土','earth'],['水','water'],['阴','yin'],['阳','yang'],['全','all']];
     const elsOf=c=>(Array.isArray(c.elements)&&c.elements.length?c.elements:[c.element]).filter(Boolean);
     const present=EL.filter(([n])=>D.characters.some(c=>elsOf(c).includes(n)));
     let filter=localStorage.getItem('prepFilter')||'all';if(filter!=='all'&&!present.some(([n])=>n===filter))filter='all';
-    /* 多属性角色命中任一属性；「全」属性角色视为七属性全开，出现在每个属性筛选里。 */
     const match=c=>filter==='all'||elsOf(c).includes(filter)||elsOf(c).includes('全');
     const elKey=n=>(EL.find(e=>e[0]===n)||EL[7])[1];
-    const sprite=c=>{const p=window.PrepSprites?.[c.current.key];if(!p)return charImg(c.id,3,'prep-fallback');return `<span class="prep-sprite${p.n<2?' single':''}" data-key="${c.current.key}" style="--w:${p.w};--h:${p.h};--n:${p.n};--s:${p.s};--ms:${p.ms};background-image:url('${p.file}')" role="img" aria-label="${c.current.name}"></span>`;};
-    modal('备战','');const body=$('modal').querySelector('.md-body');$('modal').classList.add('is-prep');
-    function render(){const scrollTop=body.scrollTop,list=D.characters.filter(match);
-     body.innerHTML=`<div class="prep-filter" role="radiogroup" aria-label="按属性筛选" style="--chips:${present.length+1}"><button type="button" class="prep-el ${filter==='all'?'active':''}" data-filter="all" role="radio" aria-checked="${filter==='all'}">全部</button>${present.map(([n,k])=>`<button type="button" class="prep-el ${filter===n?'active':''}" data-filter="${n}" data-el="${k}" role="radio" aria-checked="${filter===n}"><i></i>${n}</button>`).join('')}</div>
-      <div class="prep-grid">${list.map(c=>{const n=window.NinjaRoster?.label?NinjaRoster.label(c):{name:c.current.name,form:''},r=c.rarity==='UR'||c.rarity==='SSR'||c.rarity==='SR'?c.rarity.toLowerCase():'r',els=elsOf(c);return `<button type="button" class="prep-card rarity-${r} ${c.id===selected?'active':''}" data-prep="${c.id}" data-els="${els.join('')}" ${Game.available(c)?'':'disabled'} aria-pressed="${c.id===selected}" title="${c.current.name}${c.catalogOnly?' · 战斗待制作':c.current.releaseComplete?'':' · 预览'}"><span class="prep-stage">${sprite(c)}</span>${c.id===selected?'<span class="prep-pick">出战</span>':''}<span class="prep-rar">${r.toUpperCase()}</span><b>${n.name}</b><small>${n.form?n.form+' · ':''}${els.map(e=>`<em data-el="${elKey(e)}">${e}</em>`).join('')}</small></button>`;}).join('')||'<p class="prep-empty">该属性暂无可出战角色</p>'}</div>`;
-     body.querySelectorAll('[data-prep]').forEach(b=>b.onclick=()=>{selected=b.dataset.prep;render();});
+    const sprite=c=>{if(!c)return '';const p=window.PrepSprites?.[c.current.key];if(!p)return charImg(c.id,3,'prep-fallback');return `<span class="prep-sprite${p.n<2?' single':''}" data-key="${c.current.key}" style="--w:${p.w};--h:${p.h};--n:${p.n};--s:${p.s};--ms:${p.ms};background-image:url('${p.file}')" role="img" aria-label="${c.current.name}"></span>`;};
+    const usedOf=()=>new Set([mainId,...slots].filter(Boolean));
+    const partyReady=()=>available(mainId)&&slots.every(id=>id&&available(id)&&id!==mainId)&&new Set(slots).size===3;
+    const allyKeysOf=()=>slots.map(id=>keyOf(D.charById[id]));
+    const persist=()=>{S().selected=mainId||S().selected;Game.excluded=excluded;Game.allyKeys=partyReady()?allyKeysOf():[];try{localStorage.setItem('ninja-recruit-loadout',JSON.stringify({mainKey:keyOf(D.charById[mainId])||'naruto_shippuden',allyKeys:Game.allyKeys,excluded}));}catch{}Save.save();};
+    const syncStart=()=>{const btn=$('prep-start');if(!btn)return;const ok=partyReady();btn.disabled=!ok;btn.setAttribute('aria-disabled',String(!ok));btn.title=ok?'开始战斗':'请先选好 1 名主控和 3 名不同的队友';};
+    const roleOf=id=>id===mainId?'main':slots.includes(id)?'ally':'';
+    const assign=id=>{
+      if(!available(id))return;
+      if(focus==='main'){
+        if(id===mainId)return;
+        slots=slots.map(x=>x===id?'':x);
+        mainId=id;
+        const next=slots.findIndex(x=>!x);
+        focus=next===-1?'main':next;
+      }else{
+        const i=focus;
+        if(id===mainId){focus='main';return;}
+        const prev=slots.indexOf(id);
+        if(prev===i)return;
+        if(prev>=0)slots[prev]=slots[i]||'';
+        slots[i]=id;
+        const next=slots.findIndex(x=>!x);
+        focus=next===-1?'main':next;
+      }
+    };
+    const clearSlot=which=>{
+      if(which==='main'){mainId='';focus='main';}
+      else {slots[which]='';focus=which;}
+    };
+    modal('选择小队','');const body=$('modal').querySelector('.md-body');$('modal').classList.add('is-prep','is-party');
+    function slotButton(which){
+      const isMain=which==='main',id=isMain?mainId:slots[which],c=D.charById[id],on=focus===which,n=c&&window.NinjaRoster?.label?NinjaRoster.label(c):c?{name:c.current.name,form:''}:null;
+      return `<button type="button" class="prep-slot ${isMain?'is-main':''} ${id?'is-filled':''} ${on?'is-focus':''}" data-slot="${which}" data-id="${id||''}" aria-pressed="${on}" aria-label="${isMain?'主控':'队友'+(which+1)}${c?' '+c.current.name:' 未选择'}">
+        <span class="prep-slot-label">${isMain?'主控':'队友'+(which+1)}</span>
+        <span class="prep-slot-art">${c?`<span class="prep-stage">${sprite(c)}</span>`:'<span class="prep-slot-empty">点击选择</span>'}</span>
+        <b>${n?n.name:'未选择'}</b>
+        ${id?`<span class="prep-slot-clear" data-clear="${which}" title="取消选择">×</span>`:''}
+      </button>`;
+    }
+    function render(){const scrollTop=body.scrollTop,list=D.characters.filter(match),used=usedOf();
+     body.innerHTML=`<div class="prep-party">
+      <p class="prep-party-lead">开战前先选 <b>1 名主控</b> 和 <b>3 名不同的队友</b>。主控由你操控，队友会一起出战自动战斗。选满四人后即可开始。</p>
+      <div class="prep-slots" role="group" aria-label="出战小队">${slotButton('main')}${[0,1,2].map(slotButton).join('')}</div>
+      <p class="prep-party-count" aria-live="polite">${[mainId,...slots].filter(Boolean).length}/4 已选${partyReady()?' · 可以开始':''}</p>
+     </div>
+     <div class="prep-filter" role="radiogroup" aria-label="按属性筛选" style="--chips:${present.length+1}"><button type="button" class="prep-el ${filter==='all'?'active':''}" data-filter="all" role="radio" aria-checked="${filter==='all'}">全部</button>${present.map(([n,k])=>`<button type="button" class="prep-el ${filter===n?'active':''}" data-filter="${n}" data-el="${k}" role="radio" aria-checked="${filter===n}"><i></i>${n}</button>`).join('')}</div>
+      <div class="prep-grid">${list.map(c=>{const n=window.NinjaRoster?.label?NinjaRoster.label(c):{name:c.current.name,form:''},r=c.rarity==='UR'||c.rarity==='SSR'||c.rarity==='SR'?c.rarity.toLowerCase():'r',els=elsOf(c),role=roleOf(c.id);return `<button type="button" class="prep-card rarity-${r} ${role==='main'?'active is-main':role==='ally'?'is-ally':''}" data-prep="${c.id}" data-els="${els.join('')}" ${Game.available(c)?'':'disabled'} aria-pressed="${!!role}" title="${c.current.name}${c.catalogOnly?' · 战斗待制作':c.current.releaseComplete?'':' · 预览'}"><span class="prep-stage">${sprite(c)}</span>${role==='main'?'<span class="prep-pick">主控</span>':role==='ally'?`<span class="prep-pick is-ally">队友</span>`:''}<span class="prep-rar">${r.toUpperCase()}</span><b>${n.name}</b><small>${n.form?n.form+' · ':''}${els.map(e=>`<em data-el="${elKey(e)}">${e}</em>`).join('')}</small></button>`;}).join('')||'<p class="prep-empty">该属性暂无可出战角色</p>'}</div>`;
+     body.querySelectorAll('[data-prep]').forEach(b=>b.onclick=()=>{assign(b.dataset.prep);render();});
      body.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;try{localStorage.setItem('prepFilter',filter);}catch{}render();body.scrollTop=0;});
-     body.scrollTop=scrollTop;fit();watch();
+     body.querySelectorAll('[data-slot]').forEach(b=>b.onclick=e=>{
+       if(e.target.closest('[data-clear]'))return;
+       const w=b.dataset.slot==='main'?'main':Number(b.dataset.slot);
+       focus=w;render();
+     });
+     body.querySelectorAll('[data-clear]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();clearSlot(b.dataset.clear==='main'?'main':Number(b.dataset.clear));render();});
+     body.scrollTop=scrollTop;fit();watch();syncStart();
     }
     /* v0.66.4：全部角色用同一个缩放倍数，身高比例忠实于原画。倍数 = 能让所有常规形态完整放进卡片的最大值，
        并取到「一个精灵像素 = 整数个设备像素」（390px 手机 3x 屏为 4/3 倍）；只有完全八尾化奇拉比放不下时单独缩小。
        低分屏桌面若对齐设备像素会损失 15% 以上，则改用 0.05 步进的非整数倍（仍为 pixelated）。舞台高度按最高常规形态统一，脚底同一基线。 */
     const EXC='killerbee_eight_tail';
-    function fit(){const st=body.querySelector('.prep-stage');if(!st)return;const W=st.clientWidth-4;if(!W)return;
+    function fit(){const st=body.querySelector('.prep-grid .prep-stage')||body.querySelector('.prep-stage');if(!st)return;const W=st.clientWidth-4;if(!W)return;
       const all=Object.entries(window.PrepSprites||{}),reg=all.filter(([k])=>k!==EXC),hh=p=>p.h+(p.n<2?1:0);
       const mw=Math.max(...reg.map(([,p])=>p.w)),mh=Math.max(...reg.map(([,p])=>hh(p)));
       const dpr=Math.max(1,Math.round((window.devicePixelRatio||1)*4)/4),exact=W/mw;
@@ -409,12 +473,23 @@ window.UI = (function () {
         el.style.setProperty('--s',sc);el.dataset.scale=sc;el.classList.toggle('exception',sc!==k);});}
     let io=null;const ro=new ResizeObserver(()=>fit());ro.observe(body);
     function watch(){io?.disconnect();if(!('IntersectionObserver' in window))return;io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)),{root:body,rootMargin:'80px 0px'});body.querySelectorAll('.prep-sprite').forEach(el=>io.observe(el));}
-    render();const buttons=$('modal').querySelector('.md-btns');buttons.innerHTML='<button class="btn btn-secondary" id="prep-cancel">取消</button>'+(Game.debug()?'<button class="btn btn-secondary" id="prep-lab">技能试放</button>':'')+'<button class="btn btn-primary" id="prep-start">出战</button>';
-    const close=()=>{$('modal').classList.add('hidden');$('modal').classList.remove('is-prep');ro.disconnect();io?.disconnect();};
+    render();const buttons=$('modal').querySelector('.md-btns');buttons.innerHTML='<button class="btn btn-secondary" id="prep-cancel">取消</button>'+(Game.debug()?'<button class="btn btn-secondary" id="prep-lab">技能试放</button>':'')+'<button class="btn btn-primary" id="prep-start">开始</button>';
+    const close=()=>{$('modal').classList.add('hidden');$('modal').classList.remove('is-prep','is-party');ro.disconnect();io?.disconnect();U._prepSet=null;};
     $('prep-cancel').onclick=close;
-    const start=lab=>{S().selected=selected;Game.excluded=excluded;Save.save();close();if(lab){show('battle');Game.start(selected,{excluded,lab:true});}else U.startBattle();};
+    const start=lab=>{if(!lab&&!partyReady()){syncStart();return;}if(!available(mainId))return;persist();close();if(lab){show('battle');Game.start(mainId,{excluded,lab:true,allyKeys:[]});}else U.startBattle();};
     $('prep-start').onclick=()=>start(false);if($('prep-lab'))$('prep-lab').onclick=()=>start(true);
+    syncStart();
+    U._prepSet=function(nextMain,nextAllies){
+      if(nextMain&&available(nextMain))mainId=nextMain;
+      const clean=[...new Set((nextAllies||[]).filter(id=>id&&id!==mainId&&available(id)))].slice(0,3);
+      slots=[clean[0]||'',clean[1]||'',clean[2]||''];
+      focus=partyReady()?'main':(mainId?slots.findIndex(x=>!x):'main');
+      if(focus===-1)focus='main';
+      render();
+      return {main:mainId,allies:slots.slice(),ready:partyReady()};
+    };
   };
+  U.applyPrepParty=function(mainId,allyIds){if(typeof U._prepSet==='function')return U._prepSet(mainId,allyIds);};
 
   U.startBattle = function () {
     const s = S(), ch = D.charById[s.selected];
@@ -423,7 +498,7 @@ window.UI = (function () {
     cut.innerHTML = `<div class="ci-band">${charImg(ch.id, 8)}<div class="ci-txt"><b>${ch.name}</b><span>出击！</span></div></div>`;
     $('app').appendChild(cut);
     Sfx.stopMusic();
-    setTimeout(() => { show('battle'); Game.start(s.selected); }, 750);
+    setTimeout(() => { show('battle'); Game.start(s.selected,{allyKeys:Game.allyKeys||[]}); }, 750);
     setTimeout(() => cut.remove(), 1300);
   };
   U.showResult = function (res) {
@@ -447,7 +522,7 @@ window.UI = (function () {
       <div class="rs-rewards"><span class="rs-rewards-label">本局奖励</span><div class="rw">${UIIcons.currency('coin')}<b>+${res.coins}</b></div><div class="rw">${UIIcons.currency('gouyu')}<b>+${res.gouyu}</b></div></div>
       <div class="rs-btns"><button class="btn btn-secondary" id="rs-home">返回大厅</button><button class="btn btn-primary" id="rs-again">再来一局</button></div></div>`;
     $('rs-home').onclick = () => { Sfx.play('click'); Game.stop(); U.go('lobby'); };
-    $('rs-again').onclick = () => { Sfx.play('select'); el.classList.add('hidden'); Game.start(s.selected); };
+    $('rs-again').onclick = () => { Sfx.play('select'); el.classList.add('hidden'); Game.start(s.selected,{allyKeys:Game.allyKeys||[]}); };
   };
 
   U.showTitle = function () {

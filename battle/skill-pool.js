@@ -1,4 +1,4 @@
-/* Shared skill pool, 6-slot growth, lobby catalog, and off-field ally call bar.
+/* Shared skill pool, 6-slot growth, lobby catalog, and ally call bar (field teammates auto-fight).
  * Loaded after scroll-roguelite.js and before battle-host.js. Phases A–D of
  * docs/redesign/PRD-shared-skill-pool.md. Exclusive ultimates stay per-form. */
 (function(){
@@ -444,7 +444,13 @@ window.SkillPool={
  castUnitUltimate(unit,delay){
   const run=()=>{
    if(state!=='play'||!s?.p||s.p.hp<=0||!unit)return;
-   const e=Growth.nearestEnemy(s.p,unit.kit?.ultimate?.range||520);
+   const actor=(s.allies||[]).find(a=>(a.profile?.key||a.id)===unit.key&&a.hp>0&&a.down<=0);
+   const from=actor||s.p;
+   const e=Growth.nearestEnemy(from,unit.kit?.ultimate?.range||520);
+   if(actor&&window.TeamSeven?.castUltimate){
+    if(TeamSeven.castUltimate(actor,unit,e))actor.ultimateCd=(unit.kit?.ultimate?.cd||45)*((TeamSeven.cooldown&&TeamSeven.cooldown())||1);
+    return;
+   }
    if(unit.key===window.OriginalNinja?.key){
     try{OriginalNinja.cast(s.p,unit,'ultimate',1,e);}catch{if(e)addDamageZone(e.x,e.y-24,80,'impact',.8,70);}
     return;
@@ -740,29 +746,12 @@ window.SkillPool={
    }
   };
 
-  RecruitRun.add=function(key){
-   const u=this.get(key);
-   if(!u||!SkillArt.isReady(key)||s.allies.length>=3||!this.candidates().some(x=>x.key===key))return false;
-   SkillArt.ensure(key).catch(()=>{});
-   const cd=u.kit?.ultimate?.cd||45;
-   const a={id:u.key,name:u.name,level:s.level,ultimateCd:cd*.5,baseHp:u.hp,hp:u.hp,sprite:u.sprite,profile:u,skillLevels:Object.freeze({...u.skills}),x:-9999,y:-9999,facing:1,moving:false,inv:0,down:0,atk:99,jutsu:99,secondary:99,action:null,grave:null,callOnly:true};
-   s.allies.push(a);
-   if(u.releaseComplete===false)s.debugUsed=true;
-   UltimateCue?.preload?.(u);
-   SquadLinks.sync();
-   toast(u.name+' 加入呼叫 / 支援 '+s.allies.length+'/3');
-   SkillPool.renderBar();
-   return true;
+  const origAdd=RecruitRun.add.bind(RecruitRun);
+  RecruitRun.add=function(key,opts){
+   const ok=origAdd.call(this,key,opts);
+   if(ok)SkillPool.renderBar();
+   return ok;
   };
-
-  TeamSeven.living=function(){return [s.p].filter(a=>a&&a.hp>0);};
-  const origTeamUpdate=TeamSeven.update.bind(TeamSeven);
-  TeamSeven.update=function(dt){
-   this.updateSupportClones?.(dt);
-  };
-  TeamSeven.draw=function(){};
-  TeamSeven.drawGrave=function(){};
-  TeamSeven.drawGraveLabels=function(){};
 
   if(window.HubUI){
    const orig=HubUI.renderJutsu.bind(HubUI);
@@ -776,7 +765,7 @@ window.SkillPool={
     const btn=SkillPool.buttons().find(b=>b.allies?.some(x=>x.id===a.id)||b.id==='ally:'+a.id);
     const remain=btn?SkillPool.chargeOf(btn): (a.ultimateCd||0);
     const ready=remain<=0;
-    return `<article class="pause-ally call-only"><img src="${SkillArt.portrait(a.profile)}" alt="${a.name}"><div><div class="pause-ally-title"><strong>${a.name}</strong><span class="${ready?'ready':''}">${ready?'奥义已充能':'冷却 '+Math.ceil(remain)+' 秒'}</span></div><p><span>${ult}</span></p></div></article>`;
+    return `<article class="pause-ally"><img src="${SkillArt.portrait(a.profile)}" alt="${a.name}"><div><div class="pause-ally-title"><strong>${a.name}</strong><span class="${ready?'ready':''}">${ready?'奥义已充能':'冷却 '+Math.ceil(remain)+' 秒'}</span></div><p><span>${ult}</span></p><small>战场跟随并自动释放忍术 · 点按呼叫栏释放奥义<br>${a.profile?RecruitRun.natureText(a.profile):''}</small></div></article>`;
    }).join('');
   };
   if(window.SquadLinks){

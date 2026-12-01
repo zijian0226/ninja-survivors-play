@@ -29,7 +29,7 @@ window.HomeLobby={
   </div>`;
  },
  bind(m,ui,modal){
-  const tips={mail:['邮件','暂无新邮件。'],quest:['试炼记录',`累计击杀 <b>${Save.data.stats.totalKills}</b><br>出战 <b>${Save.data.stats.runs}</b> 次 · 通关 <b>${Save.data.stats.wins}</b> 次`],gift:['限时活动','限定召唤开放中，前往「召唤」查看。'],notice:['公告','53 名角色、64 个形态可上阵。<br>单人开局，局内 Lv.3/7/12 招募同伴，以奥义按钮支援。<br>每局 15 分钟，两名小首领、一名大首领。'],shop:['商城','暂未开放，敬请期待。'],offer:['特惠','暂未开放。试炼可获得金币与勾玉。'],card:['月卡','暂未开放，敬请期待。'],gem:['首充','本作无付费内容。']};
+  const tips={mail:['邮件','暂无新邮件。'],quest:['试炼记录',`累计击杀 <b>${Save.data.stats.totalKills}</b><br>出战 <b>${Save.data.stats.runs}</b> 次 · 通关 <b>${Save.data.stats.wins}</b> 次`],gift:['限时活动','限定召唤开放中，前往「召唤」查看。'],notice:['公告','53 名角色、64 个形态可上阵。<br>开战前选择 1 名主控和 3 名队友，四人一起出战。<br>每局 15 分钟，两名小首领、一名大首领。'],shop:['商城','暂未开放，敬请期待。'],offer:['特惠','暂未开放。试炼可获得金币与勾玉。'],card:['月卡','暂未开放，敬请期待。'],gem:['首充','本作无付费内容。']};
   const hub=m.querySelector('#home-hub'),tg=m.querySelector('#hub-toggle');
   const setHub=open=>{hub.classList.toggle('open',open);tg.setAttribute('aria-expanded',String(open));tg.setAttribute('aria-label',open?'收起功能':'展开功能');hub.querySelectorAll('.hub-item').forEach(b=>open?b.removeAttribute('tabindex'):b.setAttribute('tabindex','-1'));try{localStorage.setItem('hubOpen',open?'1':'0');}catch(e){}};
   tg.onclick=()=>{Sfx.play('click');setHub(!hub.classList.contains('open'));};

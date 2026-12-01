@@ -58,3 +58,16 @@ body[data-debug="off"] [data-action="skill-lab"],body[data-debug="off"] [data-ac
 .original-try{top:calc(env(safe-area-inset-top,0px) + 130px);border-color:#edb5d1aa;color:#ffe4f0;background:#513549e8}body[data-debug="off"] .original-try{display:none}
 
 #originalFieldTest{border-color:#db9ebf;color:#ffe2ef}#skillLabDock:has(#originalFieldTest) #labDescription{max-height:65px;overflow:auto}#skillLabDock:has(#originalFieldTest) .lab-tools{flex-wrap:wrap}#skillLabDock:has(#originalFieldTest) .lab-skill-buttons strong{overflow-wrap:anywhere}
+
+.party-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.party-slot{position:relative;min-height:96px;padding:6px 4px;border:1px solid #56727b66;border-radius:7px;background:#1b3642;color:#d7dec9;text-align:center}
+.party-slot.is-main{border-color:#dec08a}
+.party-slot.is-focus{border-color:#ebcf98;background:#344648;box-shadow:0 0 0 1px #ebcf98}
+.party-slot-label{display:block;font:700 10px/1.2 system-ui;letter-spacing:1px;color:#ecd8aa;margin-bottom:4px}
+.party-slot img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;display:block;margin:0 auto}
+.party-slot b{display:block;font:600 11px/1.3 system-ui;margin-top:3px}
+.party-slot-empty{display:grid;place-items:center;height:64px;font:10px/1.4 system-ui;color:#94aca8}
+.party-slot-clear{position:absolute;top:2px;right:2px;width:22px;height:22px;border:0;border-radius:50%;background:#223330cc;color:#ecd8aa;font:14px/20px system-ui}
+.party-count{font:11px/1.4 system-ui;color:#a7bca9;text-align:right;margin:0 0 8px}
+.main-pick.is-ally{border-color:#7ec9c4;background:#244348}
+.hub-primary:disabled{opacity:.45;cursor:not-allowed}
