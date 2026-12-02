@@ -451,7 +451,7 @@ if(typeof hit==='function'){const o=hit;hit=function(e,d){
  return o.apply(this,arguments);};}
 /* 刷怪位置在障碍里时就近挪出；更新流场；可破坏物重生 */
 if(typeof tick==='function'){const o=tick;let acc=0;tick=function(dt){o.apply(this,arguments);if(state!=='play'||!s?.world?.solid)return;const w=s.world;
- if(!s.arena){w.v69flow(s.p,dt);/* 首领结界结束后若人物/队友停在崖壁或障碍里，就近挪出，避免卡死 */for(const u of [s.p,...(s.allies||[])])if(u&&w.blocked(u.x,u.y,12)){const q=w.v69free(u.x,u.y,12);u.x=q.x;u.y=q.y;}}
+ if(!s.arena){w.v69flow(s.p,dt);/* 首领结界结束后若人物/队友停在崖壁或障碍里，就近挪出，避免卡死 */for(const u of [s.p,...(s.allies||[]).filter(a=>!a.callOnly)])if(u&&w.blocked(u.x,u.y,12)){const q=w.v69free(u.x,u.y,12);u.x=q.x;u.y=q.y;}}
  for(const e of s.enemies)if(!e._v69){e._v69=1;if(w.blocked(e.x,e.y,e.r||12)){const q=w.v69free(e.x,e.y,e.r||12);e.x=q.x;e.y=q.y;}}
  for(const pr of w.props)if(pr.hit>0)pr.hit-=dt;
  acc+=dt;if(acc>2){acc=0;for(const pr of w.props)if(pr.hp<=0&&s.t-pr.broken>90&&(Math.abs(pr.x-s.p.x)>W*.7||Math.abs(pr.y-s.p.y)>H*.7)&&!w.blocked(pr.x,pr.y,6)){pr.hp=pr.maxHp;}}

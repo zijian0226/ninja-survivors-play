@@ -405,7 +405,7 @@ window.UI = (function () {
     const partyReady=()=>available(mainId)&&slots.every(id=>id&&available(id)&&id!==mainId)&&new Set(slots).size===3;
     const allyKeysOf=()=>slots.map(id=>keyOf(D.charById[id]));
     const persist=()=>{S().selected=mainId||S().selected;Game.excluded=excluded;Game.allyKeys=partyReady()?allyKeysOf():[];try{localStorage.setItem('ninja-recruit-loadout',JSON.stringify({mainKey:keyOf(D.charById[mainId])||'naruto_shippuden',allyKeys:Game.allyKeys,excluded}));}catch{}Save.save();};
-    const syncStart=()=>{const btn=$('prep-start');if(!btn)return;const ok=partyReady();btn.disabled=!ok;btn.setAttribute('aria-disabled',String(!ok));btn.title=ok?'开始战斗':'请先选好 1 名主控和 3 名不同的队友';};
+    const syncStart=()=>{const btn=$('prep-start');if(!btn)return;const ok=partyReady();btn.disabled=!ok;btn.setAttribute('aria-disabled',String(!ok));btn.title=ok?'开始战斗':'请先选好 1 名主控和 3 名不同的助战';};
     const roleOf=id=>id===mainId?'main':slots.includes(id)?'ally':'';
     const assign=id=>{
       if(!available(id))return;
@@ -433,8 +433,8 @@ window.UI = (function () {
     modal('选择小队','');const body=$('modal').querySelector('.md-body');$('modal').classList.add('is-prep','is-party');
     function slotButton(which){
       const isMain=which==='main',id=isMain?mainId:slots[which],c=D.charById[id],on=focus===which,n=c&&window.NinjaRoster?.label?NinjaRoster.label(c):c?{name:c.current.name,form:''}:null;
-      return `<button type="button" class="prep-slot ${isMain?'is-main':''} ${id?'is-filled':''} ${on?'is-focus':''}" data-slot="${which}" data-id="${id||''}" aria-pressed="${on}" aria-label="${isMain?'主控':'队友'+(which+1)}${c?' '+c.current.name:' 未选择'}">
-        <span class="prep-slot-label">${isMain?'主控':'队友'+(which+1)}</span>
+      return `<button type="button" class="prep-slot ${isMain?'is-main':''} ${id?'is-filled':''} ${on?'is-focus':''}" data-slot="${which}" data-id="${id||''}" aria-pressed="${on}" aria-label="${isMain?'主控':'助战'+(which+1)}${c?' '+c.current.name:' 未选择'}">
+        <span class="prep-slot-label">${isMain?'主控':'助战'+(which+1)}</span>
         <span class="prep-slot-art">${c?`<span class="prep-stage">${sprite(c)}</span>`:'<span class="prep-slot-empty">点击选择</span>'}</span>
         <b>${n?n.name:'未选择'}</b>
         ${id?`<span class="prep-slot-clear" data-clear="${which}" title="取消选择">×</span>`:''}
@@ -442,12 +442,12 @@ window.UI = (function () {
     }
     function render(){const scrollTop=body.scrollTop,list=D.characters.filter(match),used=usedOf();
      body.innerHTML=`<div class="prep-party">
-      <p class="prep-party-lead">开战前先选 <b>1 名主控</b> 和 <b>3 名不同的队友</b>。主控由你操控，队友会一起出战自动战斗。选满四人后即可开始。</p>
+      <p class="prep-party-lead">开战前先选 <b>1 名主控</b> 和 <b>3 名不同的助战</b>。只有主控会进入战场由你操控；助战不会上场，只在呼叫栏提供奥义。选满四人后即可开始。</p>
       <div class="prep-slots" role="group" aria-label="出战小队">${slotButton('main')}${[0,1,2].map(slotButton).join('')}</div>
       <p class="prep-party-count" aria-live="polite">${[mainId,...slots].filter(Boolean).length}/4 已选${partyReady()?' · 可以开始':''}</p>
      </div>
      <div class="prep-filter" role="radiogroup" aria-label="按属性筛选" style="--chips:${present.length+1}"><button type="button" class="prep-el ${filter==='all'?'active':''}" data-filter="all" role="radio" aria-checked="${filter==='all'}">全部</button>${present.map(([n,k])=>`<button type="button" class="prep-el ${filter===n?'active':''}" data-filter="${n}" data-el="${k}" role="radio" aria-checked="${filter===n}"><i></i>${n}</button>`).join('')}</div>
-      <div class="prep-grid">${list.map(c=>{const n=window.NinjaRoster?.label?NinjaRoster.label(c):{name:c.current.name,form:''},r=c.rarity==='UR'||c.rarity==='SSR'||c.rarity==='SR'?c.rarity.toLowerCase():'r',els=elsOf(c),role=roleOf(c.id);return `<button type="button" class="prep-card rarity-${r} ${role==='main'?'active is-main':role==='ally'?'is-ally':''}" data-prep="${c.id}" data-els="${els.join('')}" ${Game.available(c)?'':'disabled'} aria-pressed="${!!role}" title="${c.current.name}${c.catalogOnly?' · 战斗待制作':c.current.releaseComplete?'':' · 预览'}"><span class="prep-stage">${sprite(c)}</span>${role==='main'?'<span class="prep-pick">主控</span>':role==='ally'?`<span class="prep-pick is-ally">队友</span>`:''}<span class="prep-rar">${r.toUpperCase()}</span><b>${n.name}</b><small>${n.form?n.form+' · ':''}${els.map(e=>`<em data-el="${elKey(e)}">${e}</em>`).join('')}</small></button>`;}).join('')||'<p class="prep-empty">该属性暂无可出战角色</p>'}</div>`;
+      <div class="prep-grid">${list.map(c=>{const n=window.NinjaRoster?.label?NinjaRoster.label(c):{name:c.current.name,form:''},r=c.rarity==='UR'||c.rarity==='SSR'||c.rarity==='SR'?c.rarity.toLowerCase():'r',els=elsOf(c),role=roleOf(c.id);return `<button type="button" class="prep-card rarity-${r} ${role==='main'?'active is-main':role==='ally'?'is-ally':''}" data-prep="${c.id}" data-els="${els.join('')}" ${Game.available(c)?'':'disabled'} aria-pressed="${!!role}" title="${c.current.name}${c.catalogOnly?' · 战斗待制作':c.current.releaseComplete?'':' · 预览'}"><span class="prep-stage">${sprite(c)}</span>${role==='main'?'<span class="prep-pick">主控</span>':role==='ally'?`<span class="prep-pick is-ally">助战</span>`:''}<span class="prep-rar">${r.toUpperCase()}</span><b>${n.name}</b><small>${n.form?n.form+' · ':''}${els.map(e=>`<em data-el="${elKey(e)}">${e}</em>`).join('')}</small></button>`;}).join('')||'<p class="prep-empty">该属性暂无可出战角色</p>'}</div>`;
      body.querySelectorAll('[data-prep]').forEach(b=>b.onclick=()=>{assign(b.dataset.prep);render();});
      body.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;try{localStorage.setItem('prepFilter',filter);}catch{}render();body.scrollTop=0;});
      body.querySelectorAll('[data-slot]').forEach(b=>b.onclick=e=>{
