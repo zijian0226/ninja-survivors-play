@@ -17,7 +17,7 @@
         document.getElementById('entry-fill').style.width=percent+'%';
         document.getElementById('entry-meter').setAttribute('aria-valuenow',percent);
       },restart);
-      ts.dataset.ready='true';ts.setAttribute('aria-busy','false');enter.disabled=false;enter.textContent='— 点击屏幕开始 —';
+      ts.dataset.ready='true';ts.setAttribute('aria-busy','false');enter.disabled=false;enter.textContent='开始';
       document.getElementById('entry-progress').textContent='首页准备完成';document.getElementById('entry-percent').textContent='100%';
       document.getElementById('entry-fill').style.width='100%';document.getElementById('entry-meter').setAttribute('aria-valuenow','100');
     }catch(error){

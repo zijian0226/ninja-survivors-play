@@ -20,7 +20,7 @@ window.Game=(function(){
  };
  function loading(message,retry=false,progress=null){
   let el=$('battle-loading');
-  if(!el){el=document.createElement('section');el.id='battle-loading';el.className='battle-loading';el.innerHTML='<strong id="pack-label"></strong><small>首次载入后可复用缓存</small><div id="pack-meter" class="entry-meter" role="progressbar" aria-label="资源包加载进度" aria-valuemin="0" aria-valuemax="100"><i id="pack-fill"></i></div><span id="pack-percent"></span><button id="pack-retry" class="pbtn primary">重试</button><button id="pack-back" class="pbtn">返回大厅</button>';$('battle').appendChild(el);
+  if(!el){el=document.createElement('section');el.id='battle-loading';el.className='battle-loading';el.innerHTML='<strong id="pack-label"></strong><div id="pack-meter" class="entry-meter" role="progressbar" aria-label="资源包加载进度" aria-valuemin="0" aria-valuemax="100"><i id="pack-fill"></i></div><span id="pack-percent"></span><button id="pack-retry" class="pbtn primary">重试</button><button id="pack-back" class="pbtn">返回大厅</button>';$('battle').appendChild(el);
    $('pack-retry').onclick=()=>{const saved=lastStart;G.stop();if(!G.assetsPrepared){frame?.remove();frame=null;ready=false;basePromise=null;}if(saved)G.start(saved.id,saved.options);};
    $('pack-back').onclick=()=>{G.stop();$('battle').classList.add('hidden');UI.go('lobby');};
   }

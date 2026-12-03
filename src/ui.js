@@ -273,10 +273,9 @@ window.UI = (function () {
     const tab=jutsuState.tab==='kits'&&kits.length?'kits':'pool';
     const tabs=`<div class="chip-row jutsu-tabs" role="tablist" aria-label="忍术分类"><button type="button" role="tab" data-jutsu-tab="pool" class="chip ${tab==='pool'?'active':''}" aria-selected="${tab==='pool'}">通用忍术 <b>${C.skills.length}</b></button><button type="button" role="tab" data-jutsu-tab="kits" class="chip ${tab==='kits'?'active':''}" aria-selected="${tab==='kits'}" ${kits.length?'':'disabled'}>角色招式 <b>${kitCount}</b></button></div>`;
     const natureChip=(n,key,attr)=>`<button type="button" ${attr}="${n}" class="chip ${n===key?'active':''}" aria-pressed="${n===key}">${n==='all'?'全部':`<img src="${C.natureSrc(n)}" alt="">${n}`}</button>`;
-    let body,lead;
+    let body;
     if(tab==='pool'){
       const visible=C.naturesWithSkills(),key=visible.includes(jutsuState.pool)?jutsuState.pool:'all',units=ownedJutsuUnits();
-      lead='局内最多带 6 招，可学同属性与中性忍术。';
       const nav=`<div class="chip-row jutsu-nature-nav" aria-label="按属性筛选">${['all',...visible].map(n=>natureChip(n,key,'data-jutsu-nature')).join('')}</div>`;
       body=nav+(key==='all'?visible:[key]).map(n=>{
         const list=C.skills.filter(s=>s.gate===n);
@@ -295,7 +294,6 @@ window.UI = (function () {
       }).join('');
     }else{
       const order=['风','火','雷','土','水','阴','阳','全'],have=order.filter(n=>kits.some(x=>x.c.element===n)),key=have.includes(jutsuState.kits)?jutsuState.kits:'all',SD=window.SkillDisplay;
-      lead='每个形态的技能一、技能二与奥义，和战斗中的名称、图标、特效一致。点 ▶ 看特效。';
       const nav=`<div class="chip-row jutsu-nature-nav" aria-label="按角色属性筛选">${['all',...have].map(n=>natureChip(n,key,'data-kit-nature')).join('')}</div>`;
       body=nav+`<div class="jutsu-grid kit-grid">${kits.filter(x=>key==='all'||x.c.element===key).map(({c,key:k,u})=>{
         const label=window.NinjaRoster?.label?NinjaRoster.label(c):{name:u.name,form:''};
@@ -307,8 +305,7 @@ window.UI = (function () {
       }).join('')}</div>`;
     }
     m.innerHTML=`<div class="page"><header class="page-head"><h2>忍术</h2><span class="page-meta"><b>${tab==='pool'?C.skills.length:kitCount}</b> 招</span></header>
-      ${tabs}<p class="page-lead jutsu-lead">${lead}</p>
-      ${body}</div>`;
+      ${tabs}${body}</div>`;
     m.querySelectorAll('.jutsu-art').forEach(img=>{
       const ready=()=>img.classList.add('is-ready');
       if(img.complete&&img.naturalWidth)ready();
@@ -349,14 +346,12 @@ window.UI = (function () {
   const PERF_NAMES = { auto: '自动', low: '低', mid: '中', high: '高' };
   function renderSettings(m) {
     const s = S().settings;
-    const tg = (k, name, desc) => `<div class="set-row"><div><b>${name}</b><small>${desc}</small></div><button class="toggle ${s[k] ? 'on' : ''}" data-k="${k}" role="switch" aria-checked="${!!s[k]}" aria-label="${name}"><i></i></button></div>`;
+    const tg = (k, name) => `<div class="set-row"><div><b>${name}</b></div><button class="toggle ${s[k] ? 'on' : ''}" data-k="${k}" role="switch" aria-checked="${!!s[k]}" aria-label="${name}"><i></i></button></div>`;
     m.innerHTML = `<div class="page"><header class="page-head page-back"><button type="button" class="icon-btn" id="settings-back" aria-label="返回首页">${UIIcons.icon('chevronLeft')}</button><h2>设置</h2></header>
-      <section class="card set-list">${tg('sfx','音效','技能与界面')}${tg('music','大厅音乐','背景音乐')}<div class="set-row"><div><b>屏幕震动</b><small>暂不支持切换</small></div><button class="toggle" disabled aria-label="震动设置暂未接入"><i></i></button></div><div class="set-row"><div><b>伤害数字</b><small>默认显示</small></div><button class="toggle on" disabled aria-label="伤害数字默认显示"><i></i></button></div>
-        <div class="set-row"><div><b>战斗设置</b><small>暂停页可调倍速</small></div><button class="btn btn-secondary btn-sm" id="btn-perf">说明</button></div></section>
+      <section class="card set-list">${tg('sfx','音效')}${tg('music','大厅音乐')}<div class="set-row"><div><b>屏幕震动</b></div><button class="toggle" disabled aria-label="屏幕震动"><i></i></button></div><div class="set-row"><div><b>伤害数字</b></div><button class="toggle on" disabled aria-label="伤害数字"><i></i></button></div></section>
       <section class="card about"><h3 class="card-heading">关于</h3><p>《忍者：无尽试炼》v0.69.1 · 暮夜金卷<br>同人非官方作品，与任何版权方无关；素材来源见源码 CREDITS。</p><p class="credit">图标：Icons by Lorc, Delapouite, DarkZaitzev, Faithtoken / game-icons.net，CC BY 3.0<br>字体：Ma Shan Zheng、Noto Serif SC、Noto Sans SC、Barlow Condensed、Racing Sans One（SIL OFL 1.1）</p></section>
       <button class="btn btn-secondary btn-danger btn-block" id="btn-reset">清除存档</button></div>`;
     $('settings-back').onclick=()=>{Sfx.play('click');U.go('lobby');};
-    $('btn-perf').onclick=()=>modal('战斗设置','<p>战斗中点暂停：查看同伴、调倍速。<br>开启调试后可升级、跳首领。</p>');
     m.querySelectorAll('.toggle[data-k]').forEach(b => b.onclick = () => { s[b.dataset.k] = !s[b.dataset.k]; Save.save(); Sfx.apply(); Game.syncSettings(); Sfx.play('click'); b.classList.toggle('on', s[b.dataset.k]); b.setAttribute('aria-checked', String(!!s[b.dataset.k])); });
     $('btn-reset').onclick = () => modal('清除存档', '<p>确定要清除所有进度吗？此操作不可恢复。</p>', () => { Save.reset(); Sfx.apply(); U.toast('存档已清除'); U.go('lobby'); });
   }
@@ -372,7 +367,9 @@ window.UI = (function () {
   }
   U.modal = modal;
 
-  /* ---------- 出战 & 结算 ---------- */
+  /* ---------- 出战 & 结算 ----------
+   * 开战前选 1 名主控 + 3 名助战。助战只在呼叫栏提供奥义，不上场、不自动战斗。
+   * 这条规则写在这里和 docs/design.md，不再写到界面上。 */
   U.openBattlePrep=function(){
     if(Game.runtimeId!=='ninja-v691-dusk-scroll'){location.replace(new URL('play.html?release=pool691',location.href).href);return;}
     const keyOf=c=>c?.current?.key;
@@ -405,7 +402,7 @@ window.UI = (function () {
     const partyReady=()=>available(mainId)&&slots.every(id=>id&&available(id)&&id!==mainId)&&new Set(slots).size===3;
     const allyKeysOf=()=>slots.map(id=>keyOf(D.charById[id]));
     const persist=()=>{S().selected=mainId||S().selected;Game.excluded=excluded;Game.allyKeys=partyReady()?allyKeysOf():[];try{localStorage.setItem('ninja-recruit-loadout',JSON.stringify({mainKey:keyOf(D.charById[mainId])||'naruto_shippuden',allyKeys:Game.allyKeys,excluded}));}catch{}Save.save();};
-    const syncStart=()=>{const btn=$('prep-start');if(!btn)return;const ok=partyReady();btn.disabled=!ok;btn.setAttribute('aria-disabled',String(!ok));btn.title=ok?'开始战斗':'请先选好 1 名主控和 3 名不同的助战';};
+    const syncStart=()=>{const btn=$('prep-start');if(!btn)return;const ok=partyReady();btn.disabled=!ok;btn.setAttribute('aria-disabled',String(!ok));btn.removeAttribute('title');};
     const roleOf=id=>id===mainId?'main':slots.includes(id)?'ally':'';
     const assign=id=>{
       if(!available(id))return;
@@ -435,16 +432,15 @@ window.UI = (function () {
       const isMain=which==='main',id=isMain?mainId:slots[which],c=D.charById[id],on=focus===which,n=c&&window.NinjaRoster?.label?NinjaRoster.label(c):c?{name:c.current.name,form:''}:null;
       return `<button type="button" class="prep-slot ${isMain?'is-main':''} ${id?'is-filled':''} ${on?'is-focus':''}" data-slot="${which}" data-id="${id||''}" aria-pressed="${on}" aria-label="${isMain?'主控':'助战'+(which+1)}${c?' '+c.current.name:' 未选择'}">
         <span class="prep-slot-label">${isMain?'主控':'助战'+(which+1)}</span>
-        <span class="prep-slot-art">${c?`<span class="prep-stage">${sprite(c)}</span>`:'<span class="prep-slot-empty">点击选择</span>'}</span>
+        <span class="prep-slot-art">${c?`<span class="prep-stage">${sprite(c)}</span>`:'<span class="prep-slot-empty"></span>'}</span>
         <b>${n?n.name:'未选择'}</b>
         ${id?`<span class="prep-slot-clear" data-clear="${which}" title="取消选择">×</span>`:''}
       </button>`;
     }
     function render(){const scrollTop=body.scrollTop,list=D.characters.filter(match),used=usedOf();
      body.innerHTML=`<div class="prep-party">
-      <p class="prep-party-lead">开战前先选 <b>1 名主控</b> 和 <b>3 名不同的助战</b>。只有主控会进入战场由你操控；助战不会上场，只在呼叫栏提供奥义。选满四人后即可开始。</p>
       <div class="prep-slots" role="group" aria-label="出战小队">${slotButton('main')}${[0,1,2].map(slotButton).join('')}</div>
-      <p class="prep-party-count" aria-live="polite">${[mainId,...slots].filter(Boolean).length}/4 已选${partyReady()?' · 可以开始':''}</p>
+      <p class="prep-party-count" aria-live="polite">${[mainId,...slots].filter(Boolean).length}/4 已选</p>
      </div>
      <div class="prep-filter" role="radiogroup" aria-label="按属性筛选" style="--chips:${present.length+1}"><button type="button" class="prep-el ${filter==='all'?'active':''}" data-filter="all" role="radio" aria-checked="${filter==='all'}">全部</button>${present.map(([n,k])=>`<button type="button" class="prep-el ${filter===n?'active':''}" data-filter="${n}" data-el="${k}" role="radio" aria-checked="${filter===n}"><i></i>${n}</button>`).join('')}</div>
       <div class="prep-grid">${list.map(c=>{const n=window.NinjaRoster?.label?NinjaRoster.label(c):{name:c.current.name,form:''},r=c.rarity==='UR'||c.rarity==='SSR'||c.rarity==='SR'?c.rarity.toLowerCase():'r',els=elsOf(c),role=roleOf(c.id);return `<button type="button" class="prep-card rarity-${r} ${role==='main'?'active is-main':role==='ally'?'is-ally':''}" data-prep="${c.id}" data-els="${els.join('')}" ${Game.available(c)?'':'disabled'} aria-pressed="${!!role}" title="${c.current.name}${c.catalogOnly?' · 战斗待制作':c.current.releaseComplete?'':' · 预览'}"><span class="prep-stage">${sprite(c)}</span>${role==='main'?'<span class="prep-pick">主控</span>':role==='ally'?`<span class="prep-pick is-ally">助战</span>`:''}<span class="prep-rar">${r.toUpperCase()}</span><b>${n.name}</b><small>${n.form?n.form+' · ':''}${els.map(e=>`<em data-el="${elKey(e)}">${e}</em>`).join('')}</small></button>`;}).join('')||'<p class="prep-empty">该属性暂无可出战角色</p>'}</div>`;

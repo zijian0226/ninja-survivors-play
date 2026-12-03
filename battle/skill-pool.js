@@ -576,7 +576,7 @@ window.SkillPool={
   const groups=key==='all'?NATURE_ORDER:[key];
   const body=groups.map(n=>{
    const list=SKILLS.filter(x=>x.gate===n);
-   if(!list.length)return `<section class="pool-group"><header><img src="${NATURE_SRC(n)}" alt=""><h3>${n}</h3><small>暂无专属忍术</small></header>${n==='阳'?'<p class="hub-copy">阳属性忍者仍可学习全部中性忍术。</p>':''}</section>`;
+   if(!list.length)return `<section class="pool-group"><header><img src="${NATURE_SRC(n)}" alt=""><h3>${n}</h3><small>暂无专属忍术</small></header></section>`;
    const cards=list.map(skill=>{
     const learners=units.filter(u=>this.canLearn(u.key,skill));
     const names=learners.slice(0,8).map(u=>u.name).join('、')+(learners.length>8?' 等'+learners.length+'人':'');
@@ -591,8 +591,8 @@ window.SkillPool={
    }).join('');
    return `<section class="pool-group"><header><img src="${NATURE_SRC(n)}" alt=""><h3>${n}</h3><small>${list.length} 招</small></header><div class="pool-grid">${cards}</div></section>`;
   }).join('');
-  const note=`<p class="hub-section-caption">局内最多携带 6 个通用忍术。每位忍者只能学习与自身查克拉性质相符的忍术，以及全部中性忍术。定位为「全」的忍者可学习所有性质。专属奥义按形态保留，不在此图鉴中。</p>`;
-  hub.el('hubPageBody').innerHTML=nav+body+note;
+  /* 图鉴规则（不写在界面上）：局内最多 6 个通用忍术；只能学与自身查克拉性质相符的忍术及全部中性忍术；定位为「全」的忍者可学所有性质；专属奥义按形态保留，不在此图鉴中。 */
+  hub.el('hubPageBody').innerHTML=nav+body;
  },
 
  hook(){
@@ -746,12 +746,13 @@ window.SkillPool={
    if(!opts.starting&&!this.candidates().some(x=>x.key===key))return false;
    SkillArt.ensure(key).catch(()=>{});
    const cd=u.kit?.ultimate?.cd||45;
-   const a={id:u.key,name:u.name,level:s.level,ultimateCd:cd*.5,baseHp:u.hp,hp:u.hp,sprite:u.sprite,profile:u,skillLevels:Object.freeze({...u.skills}),x:-9999,y:-9999,facing:1,moving:false,inv:0,down:0,atk:99,jutsu:99,secondary:99,action:null,grave:null,callOnly:true};
+   /* 助战不上场：置于场外并标记 callOnly，只通过呼叫栏放奥义。 */
+    const a={id:u.key,name:u.name,level:s.level,ultimateCd:cd*.5,baseHp:u.hp,hp:u.hp,sprite:u.sprite,profile:u,skillLevels:Object.freeze({...u.skills}),x:-9999,y:-9999,facing:1,moving:false,inv:0,down:0,atk:99,jutsu:99,secondary:99,action:null,grave:null,callOnly:true};
    s.allies.push(a);
    if(u.releaseComplete===false)s.debugUsed=true;
    UltimateCue?.preload?.(u);
    SquadLinks.sync();
-   if(!opts.silent)toast(u.name+' 加入助战 / 奥义支援 '+s.allies.length+'/3');
+   if(!opts.silent)toast(u.name+' 加入助战 '+s.allies.length+'/3');
    SkillPool.renderBar();
    return true;
   };
@@ -777,7 +778,7 @@ window.SkillPool={
     const btn=SkillPool.buttons().find(b=>b.allies?.some(x=>x.id===a.id)||b.id==='ally:'+a.id);
     const remain=btn?SkillPool.chargeOf(btn): (a.ultimateCd||0);
     const ready=remain<=0;
-    return `<article class="pause-ally call-only"><img src="${SkillArt.portrait(a.profile)}" alt="${a.name}"><div><div class="pause-ally-title"><strong>${a.name}</strong><span class="${ready?'ready':''}">${ready?'奥义已充能':'冷却 '+Math.ceil(remain)+' 秒'}</span></div><p><span>${ult}</span></p><small>助战 · 不进入战场 · 点按呼叫栏释放奥义<br>${a.profile?RecruitRun.natureText(a.profile):''}</small></div></article>`;
+    return `<article class="pause-ally call-only"><img src="${SkillArt.portrait(a.profile)}" alt="${a.name}"><div><div class="pause-ally-title"><strong>${a.name}</strong><span class="${ready?'ready':''}">${ready?'奥义已充能':'冷却 '+Math.ceil(remain)+' 秒'}</span></div><p><span>${ult}</span></p><small>助战<br>${a.profile?RecruitRun.natureText(a.profile):''}</small></div></article>`;
    }).join('');
   };
   if(window.SquadLinks){

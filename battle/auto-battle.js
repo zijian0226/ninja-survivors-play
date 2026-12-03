@@ -94,7 +94,7 @@ window.AutoBattle={
  },
  input(dt){const d=this.data;if(!d.enabled||s.skillLab)return null;if(this.manual()){d.manualUntil=performance.now()+1000;d.nextPlan=0;return null;}if(performance.now()<d.manualUntil)return null;d.nextPlan-=dt;if(d.nextPlan<=0){this.plan();d.nextPlan=.12;}return d.vector;},
  hud(){let el=$('autoBattle');if(!el){el=document.createElement('button');el.id='autoBattle';el.className='battle-auto';el.type='button';el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 8A7 7 0 1 0 19 15M18.5 3v5h-5M10 8l6 4-6 4Z"/></svg><span>自动</span>';$('shell').appendChild(el);el.onclick=()=>this.set(!this.data.enabled);}
-  el.hidden=state==='intro'||!document.body.dataset.playing||!!s.skillLab;const d=this.data,manual=d.enabled&&(this.manual()||performance.now()<d.manualUntil);el.dataset.mode=d.enabled?(manual?'manual':'on'):'off';el.setAttribute('aria-pressed',String(d.enabled));el.setAttribute('aria-label',d.enabled?(manual?'自动战斗已开启，手动接管中':'自动战斗已开启，点击关闭'):'自动战斗已关闭，点击开启');el.querySelector('span').textContent=manual?'接管':'自动';
+  el.hidden=state==='intro'||!document.body.dataset.playing||!!s.skillLab;const d=this.data,manual=d.enabled&&(this.manual()||performance.now()<d.manualUntil);el.dataset.mode=d.enabled?(manual?'manual':'on'):'off';el.setAttribute('aria-pressed',String(d.enabled));el.setAttribute('aria-label',d.enabled?(manual?'自动战斗已开启，手动接管中':'自动战斗已开启'):'自动战斗已关闭');el.querySelector('span').textContent=manual?'接管':'自动';
  },
  init(){this.hud();const nearestEnemy=Growth.nearestEnemy;Growth.nearestEnemy=function(actor=s.p,range=520){return actor===s.p&&AutoBattle.active()?AutoBattle.aim(range):nearestEnemy.call(this,actor,range);};}
 };

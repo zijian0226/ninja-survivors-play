@@ -4,7 +4,7 @@
  *   （assets/portraits/*.png 等首次加载成功后即可离线使用；404/失败的响应不会被缓存）
  * - 全部使用相对路径，部署在子路径（如 GitHub Pages /<repo>/）也可工作
  */
-const VERSION = 'v719-assist-select';
+const VERSION = 'v720-ui-copy';
 const SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname;
 const PREFIX = 'ninja-survivors-';
 const CACHE = PREFIX + VERSION + '@' + SCOPE;   // 带 scope，避免同域其它项目（如 user.github.io 下多个仓库）互删缓存
@@ -14,9 +14,9 @@ const PRECACHE = [
   './index.html',
   './play.html',
   './battle/scroll-roguelite.js?v=pool691',
-  './battle/skill-pool.js?v=pool719',
+  './battle/skill-pool.js?v=pool720',
   './battle/gokakyu-fireball.js?v=pool691',
-  './battle/battle-ui-proposal.js?v=pool691',
+  './battle/battle-ui-proposal.js?v=pool720',
   './battle/battle-ui-proposal.css?v=pool691',
   './battle/map-v069-proto.js?v=pool719',
   './battle/assets/fx-v67/gokakyu-sheet.png?v=pool691',
@@ -25,7 +25,7 @@ const PRECACHE = [
   './manifest.webmanifest',
   './css/app.css?v=pool718',
   './battle/ui-theme.css?v=pool691',
-  './src/home-lobby.js?v=pool719',
+  './src/home-lobby.js?v=pool720',
   './assets/lobby-v57/konoha-sunset.webp',
   './assets/fonts/ui-v66/noto-sans-sc-400.woff2',
   './assets/fonts/ui-v66/noto-sans-sc-700.woff2',
@@ -41,7 +41,7 @@ const PRECACHE = [
   './src/save.js?v=pool691',
   './src/audio.js?v=pool691',
   './src/sprites.js?v=pool691',
-  './src/battle-bridge.js?v=pool718',
+  './src/battle-bridge.js?v=pool720',
   './src/data/roster-current.js?v=pool702',
   './src/data/phase-one.js?v=pool691',
   './src/data/character-packs.js?v=pool691',
@@ -53,9 +53,9 @@ const PRECACHE = [
   './src/roster-ui.js?v=pool701',
   './src/home-portrait.js?v=pool691',
   './src/ui-icons.js?v=pool691',
-  './src/ui.js?v=pool719',
+  './src/ui.js?v=pool720',
   './src/mobile.js?v=pool691',
-  './src/main.js?v=pool691',
+  './src/main.js?v=pool720',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

@@ -29,7 +29,7 @@ window.HomeLobby={
   </div>`;
  },
  bind(m,ui,modal){
-  const tips={mail:['邮件','暂无新邮件。'],quest:['试炼记录',`累计击杀 <b>${Save.data.stats.totalKills}</b><br>出战 <b>${Save.data.stats.runs}</b> 次 · 通关 <b>${Save.data.stats.wins}</b> 次`],gift:['限时活动','限定召唤开放中，前往「召唤」查看。'],notice:['公告','53 名角色、64 个形态可上阵。<br>开战前选择 1 名主控和 3 名助战。助战不上场，只在呼叫栏释放奥义。<br>每局 15 分钟，两名小首领、一名大首领。'],shop:['商城','暂未开放，敬请期待。'],offer:['特惠','暂未开放。试炼可获得金币与勾玉。'],card:['月卡','暂未开放，敬请期待。'],gem:['首充','本作无付费内容。']};
+  const tips={mail:['邮件','暂无新邮件。'],quest:['试炼记录',`累计击杀 <b>${Save.data.stats.totalKills}</b><br>出战 <b>${Save.data.stats.runs}</b> 次 · 通关 <b>${Save.data.stats.wins}</b> 次`],gift:['限时活动','限定召唤开放中。'],notice:['公告','53 名角色、64 个形态可上阵。<br>每局 15 分钟，两名小首领、一名大首领。'],shop:['商城','暂未开放，敬请期待。'],offer:['特惠','暂未开放。试炼可获得金币与勾玉。'],card:['月卡','暂未开放，敬请期待。'],gem:['首充','本作无付费内容。']};
   const hub=m.querySelector('#home-hub'),tg=m.querySelector('#hub-toggle');
   const setHub=open=>{hub.classList.toggle('open',open);tg.setAttribute('aria-expanded',String(open));tg.setAttribute('aria-label',open?'收起功能':'展开功能');hub.querySelectorAll('.hub-item').forEach(b=>open?b.removeAttribute('tabindex'):b.setAttribute('tabindex','-1'));try{localStorage.setItem('hubOpen',open?'1':'0');}catch(e){}};
   tg.onclick=()=>{Sfx.play('click');setHub(!hub.classList.contains('open'));};
@@ -38,6 +38,6 @@ window.HomeLobby={
  },
  inventory(m){const s=Save.data;m.innerHTML=`<div class="page"><header class="page-head page-back"><button type="button" class="icon-btn" id="inventory-back" aria-label="返回首页">${UIIcons.icon('chevronLeft')}</button><h2>背包</h2></header>
   <section class="card inventory-panel"><div class="list-row">${UIIcons.currency('coin')}<b>金币</b><strong>${s.coins}</strong></div><div class="list-row">${UIIcons.currency('gouyu')}<b>勾玉</b><strong>${s.gouyu}</strong></div></section>
-  <section class="card empty-state"><span class="empty-icon">${UIIcons.icon('bag')}</span><b>暂无道具</b><p>战斗奖励自动存入。</p></section></div>`;
+  <section class="card empty-state"><span class="empty-icon">${UIIcons.icon('bag')}</span><b>暂无道具</b></section></div>`;
   m.querySelector('#inventory-back').onclick=()=>{Sfx.play('click');UI.go('lobby');};}
 };

@@ -32,10 +32,10 @@
       "skill-kits-v23.js": "5529e19c22739909b7c0bf10f6b07aae6c98494899e61840665f05014c283694",
       "characters.js": "c0699623151ecdbbc06d56205829694873f8ca3127443e42edd0f88a1b7f3a82",
       "skill-catalog.js": "5c358d5b8e69fd84e41768b40184b3445e15e50a9bbcd1afeacb253d9f405368",
-      "hub.js": "88629065f8c84579a6d6b6393d5fe3684ba1cc17ff544e581928590a8d78570f",
+      "hub.js": "3586fa78b93c71c392ec337c4499a4e540b9de3f90dba38890f20cafcfc98b25",
       "world.js": "91a32fe29ab41cde63f7a229c440b8d52d53d171b4ed847ca1e76e362b25d291",
-      "squad.js": "ec9f9bb97442753caa6b281c25f528e9907c31735924bc39f80038b260aeccf9",
-      "recruitment.js": "2cf4aed4433ad40f9cb1d73117c2e09f834fc7cb750a6c1f3641e7c2b147d1f0",
+      "squad.js": "359adc56688e4b346ec515ece48bc13a2dc407d5458ea233fae48acc0b46c5b8",
+      "recruitment.js": "b46a99d2fdae544e2a346abb46a660eb641596af8d4e83c5c8d757a975f2b633",
       "skill-lab.js": "e645ab549bddf8353ff4b006bf66d3f80feeac93d185525bff81de186a9f97d1",
       "debug-mode.js": "b17f07138084b5f6f472f2020b32811bf28dc77a13796af48b77ce5aeb3844d6",
       "growth.js": "248bbb77cb4688137043124435289ad1ddbe02583a03d974350dbb9c7b5d068c",
@@ -48,12 +48,12 @@
       "official-gallery.js": "52622f52c5a294c4835a7875e9979f0614cd66cd21c9ceeb30019e31c8779b09",
       "materials.js": "103e0fef39cfc8dd1bb7a556f1347a70614abd4d4d7fc69ee4bd37ffc0085fb6",
       "tailed-beasts.js": "d935dc3b64703f8ad427c22901ad9af9c68b9ff3a6dad2960977d00aa3aac60c",
-      "game.js": "87d0474efe70d177793f2320e21db351b03ac27c18811db0f6c60ee630641eaf",
+      "game.js": "1095062253e427798da38238b57a5f176c5b4de032f0f6afd7e7e02cbd3d845c",
       "source-art56.js": "066a4c762eb52afc336aa2a227be99e78c82442fdbb4917f1a8d88ed788a3401",
-      "auto-battle.js": "19b44e7f4d5b6bf7dc0de4a32051cf5ae55096b3bfa84744f745e9c0ed996229"
+      "auto-battle.js": "1a5d96c8ff59ed09e5b5abc5c7d2446463f50061f76578fe8b70bc2b462a1684"
     },
-    "bytes": 1386820,
-    "sha256": "5aff3c0e350ad6a5d9f5cdf25dc67042d9e77f36cf46016e032c4d7159a2cb69"
+    "bytes": 1383850,
+    "sha256": "b24cad411e0b56490c575f6fb2430898b469a220f4481eb191013207979644af"
   },
   "css": {
     "sources": [
